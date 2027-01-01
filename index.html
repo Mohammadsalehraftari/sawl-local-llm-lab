@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-lang="fa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101722">
+  <meta name="description" content="A bilingual Persian-English, hands-on guide to running local GGUF language models with llama.cpp on Ubuntu.">
+  <meta property="og:title" content="SAWL Local LLM Lab">
+  <meta property="og:description" content="Run local language models. Understand the stack. Build with your own AI lab.">
+  <meta property="og:type" content="website">
+  <title>SAWL Local LLM Lab | Field Guide</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101722'/%3E%3Cpath d='M42 17H26c-7 0-11 4-11 10s4 9 11 10l11 2c4 1 6 2 6 5s-3 5-8 5H16' fill='none' stroke='%23b5f36d' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main"><span class="fa">رفتن به محتوای اصلی</span><span class="en">Skip to content</span></a>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#top" aria-label="SAWL Local LLM Lab home">
+      <span class="brand-mark">S</span><span class="brand-name"><b>SAWL</b><small>LOCAL LLM LAB</small></span>
+    </a>
+    <div class="sidebar-kicker"><span class="fa">نقشهٔ راه</span><span class="en">FIELD GUIDE</span></div>
+    <nav class="side-nav" aria-label="Guide navigation">
+      <a class="nav-link active" href="#start"><i>00</i><span class="fa">شروع سریع</span><span class="en">Quick start</span></a>
+      <a class="nav-link" href="#architecture"><i>01</i><span class="fa">معماری و سخت‌افزار</span><span class="en">Architecture & hardware</span></a>
+      <a class="nav-link" href="#storage"><i>02</i><span class="fa">درایو D و ذخیره‌سازی</span><span class="en">D: drive & storage</span></a>
+      <a class="nav-link" href="#runtime"><i>03</i><span class="fa">نصب llama.cpp</span><span class="en">Install llama.cpp</span></a>
+      <a class="nav-link" href="#downloads"><i>04</i><span class="fa">دانلود مدل‌ها</span><span class="en">Download models</span></a>
+      <a class="nav-link" href="#quantization"><i>05</i><span class="fa">GGUF و کوانتایز</span><span class="en">GGUF & quantization</span></a>
+      <a class="nav-link" href="#cli"><i>06</i><span class="fa">اجرای Qwen 2B</span><span class="en">Run Qwen 2B</span></a>
+      <a class="nav-link" href="#server"><i>07</i><span class="fa">سرور و API</span><span class="en">Server & API</span></a>
+      <a class="nav-link" href="#python"><i>08</i><span class="fa">اتصال Python</span><span class="en">Connect with Python</span></a>
+      <a class="nav-link" href="#embeddings"><i>09</i><span class="fa">Embedding و RAG</span><span class="en">Embeddings & RAG</span></a>
+      <a class="nav-link" href="#operations"><i>10</i><span class="fa">مدیریت و سنجش</span><span class="en">Operations & benchmarks</span></a>
+      <a class="nav-link" href="#troubleshooting"><i>11</i><span class="fa">عیب‌یابی</span><span class="en">Troubleshooting</span></a>
+      <a class="nav-link" href="#deploy"><i>12</i><span class="fa">انتشار در GitHub</span><span class="en">GitHub deployment</span></a>
+      <a class="nav-link" href="#glossary"><i>13</i><span class="fa">واژه‌نامه</span><span class="en">Glossary</span></a>
+      <a class="nav-link" href="#references"><i>14</i><span class="fa">منابع</span><span class="en">References</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="live-dot"><span></span><span class="fa">راهنمای ایستا · دو زبانه</span><span class="en">Static guide · bilingual</span></div>
+      <div class="sidebar-credit">BUILT BY <strong>SAWL</strong></div>
+    </div>
+  </aside>
+
+  <main class="main-area" id="main">
+    <header class="topbar" id="top">
+      <button class="icon-button menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <div class="crumb"><span>SAWL</span><b>/</b><strong>LOCAL LLM LAB</strong></div>
+      <div class="top-actions">
+        <label class="search-box"><span>⌕</span><input id="siteSearch" type="search" placeholder="جست‌وجو در راهنما…" aria-label="Search the guide"><kbd>/</kbd></label>
+        <button class="control-button language-toggle" id="languageToggle" type="button"><span class="fa">English</span><span class="en">فارسی</span></button>
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">◐</button>
+      </div>
+    </header>
+    <div id="searchResults" class="search-results" hidden></div>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-grid"></div>
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-mark"></span><span class="fa">راهنمای عملی هوش مصنوعی محلی</span><span class="en">PRACTICAL LOCAL AI FIELD GUIDE</span></div>
+        <h1 id="hero-title"><span class="fa">آزمایشگاه<br><em>مدل‌های محلی</em></span><span class="en">Your own<br><em>Local AI Lab</em></span></h1>
+        <p class="hero-lead"><span class="fa">از اولین فایل GGUF تا API محلی، Embedding و پروژه‌های Agent؛ یک مسیر اجرایی، قابل‌آزمایش و متناسب با سیستم واقعی‌ات.</span><span class="en">From your first GGUF file to a local API, embeddings, and agent projects — a practical, testable workflow built around your actual machine.</span></p>
+        <div class="hero-meta"><span>AUTHOR <b>SAWL</b></span><span class="meta-sep">•</span><span>UBUNTU 24.04</span><span class="meta-sep">•</span><span>CPU-FIRST</span><span class="meta-sep">•</span><span>FA / EN</span></div>
+        <div class="hero-actions"><a class="button-primary" href="#start"><span class="fa">شروع مسیر</span><span class="en">Start learning</span><span aria-hidden="true">↗</span></a><a class="button-quiet" href="#downloads"><span class="fa">فهرست مدل‌ها</span><span class="en">Model lineup</span></a></div>
+      </div>
+      <div class="hero-visual" aria-label="Local AI architecture illustration">
+        <div class="visual-top"><span>LOCAL INFERENCE</span><span class="visual-status"><i></i> ONLINE</span></div>
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="visual-core"><small>MODEL FORMAT</small><b>GGUF</b><span>llama.cpp / CPU</span></div>
+        <div class="node node-1"><i>01</i><b>Qwen</b><small>GENERAL</small></div>
+        <div class="node node-2"><i>02</i><b>Coder</b><small>CODE</small></div>
+        <div class="node node-3"><i>03</i><b>BGE-M3</b><small>EMBEDDING</small></div>
+        <div class="visual-bottom"><span>YOUR MACHINE</span><span>YOUR MODELS</span><span>YOUR WORKFLOW</span></div>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="System specifications">
+      <article><span class="metric-label"><span class="fa">پردازنده</span><span class="en">CPU</span></span><strong>i5-3470</strong><small>4 cores · CPU inference</small></article>
+      <article><span class="metric-label">RAM</span><strong>12 GB</strong><small><span class="fa">یک مدل در هر نوبت</span><span class="en">One model at a time</span></small></article>
+      <article><span class="metric-label"><span class="fa">فضای مدل‌ها</span><span class="en">MODEL STORAGE</span></span><strong>D: · 465 GB</strong><small><code>/mnt/d/AI/models</code></small></article>
+      <article><span class="metric-label">RUNTIME</span><strong>llama.cpp</strong><small>GGUF · CPU backend</small></article>
+    </section>
+
+    <div class="content-wrap">
+      <section id="start" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">00 / QUICK START</span><h2><span class="fa">از کجا شروع کنیم؟</span><span class="en">Where to start</span></h2></div><span class="section-chip"><span class="fa">وضعیت فعلی</span><span class="en">CURRENT STATUS</span></span></div>
+        <p class="section-intro"><span class="fa">تا این مرحله، پارتیشن D روی <code>/mnt/d</code> متصل شده، پوشه مدل‌ها ساخته شده، <code>llama.cpp</code> کامپایل شده و Qwen 3.5 2B با موفقیت روی CPU پاسخ داده است. این آموزش از همین وضعیت واقعی ادامه پیدا می‌کند.</span><span class="en">So far, the Windows D: partition is mounted at <code>/mnt/d</code>, the model folders exist, <code>llama.cpp</code> is compiled, and Qwen 3.5 2B has successfully answered on CPU. This guide continues from that verified state.</span></p>
+        <div class="status-banner"><div class="status-icon">✓</div><div><b><span class="fa">اولین مدل اجرا شده است</span><span class="en">First model successfully tested</span></b><p><span class="fa">در تست ثبت‌شده، Qwen 2B حدود 11.3 توکن بر ثانیه تولید کرد. این عدد فقط مربوط به همان تست، Prompt و شرایط سیستم است.</span><span class="en">The recorded Qwen 2B test generated about 11.3 tokens/sec. This is a measurement from that specific prompt and system state, not a guaranteed benchmark.</span></p></div></div>
+        <div class="progress-panel">
+          <div class="progress-head"><div><h3><span class="fa">چک‌لیست آزمایشگاه</span><span class="en">Lab checklist</span></h3><p><span class="fa">وضعیت در مرورگر ذخیره می‌شود.</span><span class="en">Progress is saved in this browser.</span></p></div><strong id="progressLabel">5 / 9</strong></div>
+          <div class="progress-track"><span id="progressBar"></span></div>
+          <div class="check-grid">
+            <label><input type="checkbox" data-progress="1" checked><span><span class="fa">Mount و تست نوشتن D</span><span class="en">Mount and write-test D:</span></span></label>
+            <label><input type="checkbox" data-progress="2" checked><span><span class="fa">ساخت پوشه‌های مدل</span><span class="en">Create model folders</span></span></label>
+            <label><input type="checkbox" data-progress="3" checked><span><span class="fa">کامپایل llama.cpp</span><span class="en">Compile llama.cpp</span></span></label>
+            <label><input type="checkbox" data-progress="4" checked><span><span class="fa">آماده‌سازی HF CLI</span><span class="en">Prepare HF CLI</span></span></label>
+            <label><input type="checkbox" data-progress="5" checked><span><span class="fa">دانلود و تست Qwen 2B</span><span class="en">Download and test Qwen 2B</span></span></label>
+            <label><input type="checkbox" data-progress="6"><span><span class="fa">دانلود چهار مدل دیگر</span><span class="en">Download the other four models</span></span></label>
+            <label><input type="checkbox" data-progress="7"><span><span class="fa">راه‌اندازی llama-server</span><span class="en">Start llama-server</span></span></label>
+            <label><input type="checkbox" data-progress="8"><span><span class="fa">تست API با curl و Python</span><span class="en">Test API with curl and Python</span></span></label>
+            <label><input type="checkbox" data-progress="9"><span><span class="fa">ساخت نمونهٔ RAG</span><span class="en">Build a small RAG demo</span></span></label>
+          </div>
+        </div>
+        <div class="callout warning"><b><span class="fa">قاعدهٔ مهم</span><span class="en">Important rule</span></b><span class="fa">فایل مدل‌ها را داخل GitHub مخزن پروژه نگذار. فایل‌های GGUF چندصد مگابایت تا چند گیگابایت‌اند؛ این مخزن فقط مستندات و کد راهنما را نگه می‌دارد.</span><span class="en">Do not commit model weights to this GitHub repository. GGUF files are large; this repository contains documentation and guide code only.</span></div>
+      </section>
+
+      <section id="architecture" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">01 / ARCHITECTURE</span><h2><span class="fa">سیستم، محدودیت‌ها و معماری</span><span class="en">Hardware, limits & architecture</span></h2></div></div>
+        <p class="section-intro"><span class="fa">این جدول مشخصات سیستم فعلی تو را ثبت می‌کند. تصمیم‌های اجرایی آموزش بر همین مبنا هستند.</span><span class="en">This table records your current machine. The commands and trade-offs in this guide are based on it.</span></p>
+        <div class="spec-grid">
+          <article><small>PROCESSOR</small><b>Intel Core i5-3470</b><span><span class="fa">چهار هسته؛ نسل قدیمی</span><span class="en">4 cores; older generation</span></span></article>
+          <article><small>MEMORY</small><b>12 GB RAM</b><span><span class="fa">محدودیت اصلی اجرای مدل</span><span class="en">Main inference constraint</span></span></article>
+          <article><small>GRAPHICS</small><b>NVIDIA GT 610</b><span><span class="fa">در این راهنما استفاده نمی‌شود</span><span class="en">Not used in this setup</span></span></article>
+          <article><small>OPERATING SYSTEM</small><b>Ubuntu 24.04</b><span><span class="fa">محیط توسعه و اجرای مدل</span><span class="en">Development and runtime</span></span></article>
+          <article><small>MODEL DISK</small><b>465.8 GB NTFS</b><span><span class="fa">پارتیشن D ویندوز</span><span class="en">Windows D: partition</span></span></article>
+          <article><small>RUNTIME</small><b>llama.cpp</b><span><span class="fa">کامپایل CPU-only</span><span class="en">CPU-only build</span></span></article>
+        </div>
+        <h3><span class="fa">معماری پیشنهادی</span><span class="en">Target architecture</span></h3>
+        <div class="architecture-flow">
+          <div class="flow-box primary"><b>USER / YOUR APP</b><small>Prompt · request · task</small></div><div class="flow-arrow">↓</div>
+          <div class="flow-box"><b>llama-server</b><small>Local HTTP · OpenAI-compatible API</small></div><div class="flow-arrow">↓</div>
+          <div class="flow-models"><div><b>Qwen 2B / 4B</b><small>General chat</small></div><div><b>Qwen Coder</b><small>Code tasks</small></div><div><b>DeepSeek R1</b><small>Reasoning tests</small></div></div><div class="flow-arrow">↓</div>
+          <div class="flow-box secondary"><b>BGE-M3 + VECTOR STORE</b><small>Embeddings · retrieval · RAG</small></div>
+        </div>
+        <div class="callout info"><b><span class="fa">چرا CPU؟</span><span class="en">Why CPU?</span></b><span class="fa">GT 610 برای این مدل‌ها شتاب‌دهندهٔ مفیدی محسوب نمی‌شود. ما عمداً نسخهٔ CPU را کامپایل کرده‌ایم و با <code>-ngl 0</code> لایه‌ای روی GPU نمی‌فرستیم. هشدار «no usable GPU found» در این Build به‌تنهایی خطا نیست.</span><span class="en">The GT 610 is not a useful accelerator for this model lineup. We deliberately built the CPU backend and use <code>-ngl 0</code>. The “no usable GPU found” warning is expected for this build and is not, by itself, a failure.</span></div>
+        <div class="callout info"><b><span class="fa">چرا llama.cpp و نه Ollama؟</span><span class="en">Why llama.cpp instead of Ollama?</span></b><span class="fa"><code>llama.cpp</code> موتور اجرای مستقیم و کم‌واسطهٔ GGUF است و کنترل بیشتری روی Threads، Context، Backend و سرور می‌دهد. Ollama لایهٔ ساده‌تری برای مدیریت مدل‌ها و اجرا فراهم می‌کند. برای این پروژه که فایل‌های GGUF از قبل روی D ذخیره می‌شوند و کنترل CLI مهم است، llama.cpp انتخاب اصلی است؛ نصب Ollama الزامی نیست.</span><span class="en"><code>llama.cpp</code> is a direct GGUF inference runtime with fine-grained control over threads, context, backend, and server behavior. Ollama provides a more opinionated, convenient model-management layer. Since this project stores GGUF files on D: and benefits from direct CLI control, llama.cpp is the primary runtime; Ollama is not required.</span></div>
+        <p><span class="fa">با ۱۲ گیگابایت RAM، فقط یک مدل مکالمه‌ای را در هر نوبت اجرا کن. علاوه بر وزن‌های مدل، حافظهٔ Context، بافرهای Runtime و خود Ubuntu هم RAM می‌خواهند. پایین آوردن Context به 2048 یا 4096 نقطهٔ شروع محتاطانه‌ای است؛ بعد با مشاهدهٔ <code>free -h</code> مقدار را تنظیم کن.</span><span class="en">With 12 GB RAM, run one chat model at a time. Model weights are not the only memory consumer: context, runtime buffers, and Ubuntu also need RAM. Start conservatively at 2048 or 4096 context tokens, then adjust while monitoring <code>free -h</code>.</span></p>
+      </section>
+
+      <section id="storage" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">02 / STORAGE</span><h2><span class="fa">مدیریت درایو D و مسیر مدل‌ها</span><span class="en">Mount D: and organize model storage</span></h2></div></div>
+        <p class="section-intro"><span class="fa">لینوکس با حروف C و D کار نمی‌کند؛ پارتیشن D باید به یک مسیر در فایل‌سیستم متصل یا Mount شود. در سیستم تو، پارتیشن NTFS با UUID ثبت‌شده و مسیر <code>/mnt/d</code> استفاده می‌شود.</span><span class="en">Linux does not use Windows drive letters. The Windows D: partition must be mounted into the Linux filesystem. Your current NTFS partition is mounted at <code>/mnt/d</code>.</span></p>
+        <div class="code-card"><div class="code-head"><span>01 · CHECK CURRENT MOUNT</span><button class="copy-btn">Copy</button></div><pre><code>findmnt /mnt/d
+ls -lah /mnt/d
+df -h /mnt/d</code></pre></div>
+        <p><span class="fa">در وضعیت فعلی، خروجی قبلی نشان داد <code>/dev/sda1</code> با نوع <code>ntfs3</code> و گزینهٔ <code>rw</code> روی <code>/mnt/d</code> متصل است. اگر پیام already mounted دیدی، دوباره Mount نکن؛ ابتدا <code>findmnt</code> را بررسی کن.</span><span class="en">Your previous output showed <code>/dev/sda1</code>, filesystem <code>ntfs3</code>, mounted read-write at <code>/mnt/d</code>. If mount reports “already mounted”, do not mount it again; inspect it with <code>findmnt</code>.</span></p>
+        <div class="code-card"><div class="code-head"><span>02 · MOUNT ONLY IF NOT ALREADY MOUNTED</span><button class="copy-btn">Copy</button></div><pre><code>sudo mkdir -p /mnt/d
+sudo mount -t ntfs3 /dev/sda1 /mnt/d
+findmnt /mnt/d</code></pre></div>
+        <div class="callout warning"><b><span class="fa">هشدار دربارهٔ پارتیشن</span><span class="en">Partition safety</span></b><span class="fa">این دستور مخصوص وضعیت شناسایی‌شدهٔ فعلی است. اگر دستگاه، نام دیسک یا UUID عوض شد، `/dev/sda1` را کورکورانه استفاده نکن؛ با <code>lsblk -f</code> دیسک درست را دوباره شناسایی کن. پارتیشن را Format نکن.</span><span class="en">This command matches your currently identified layout. If disk names or UUIDs change, do not blindly reuse <code>/dev/sda1</code>; identify the correct partition again with <code>lsblk -f</code>. Never format it for this workflow.</span></div>
+        <div class="code-card"><div class="code-head"><span>03 · CREATE PROJECT FOLDERS</span><button class="copy-btn">Copy</button></div><pre><code>mkdir -p /mnt/d/AI/models/{general,coding,reasoning,embedding}
+mkdir -p /mnt/d/AI/logs
+mkdir -p /mnt/d/AI/benchmarks</code></pre></div>
+        <div class="code-card"><div class="code-head"><span>04 · TEST WRITE ACCESS</span><button class="copy-btn">Copy</button></div><pre><code>touch /mnt/d/AI/.write-test
+ls -l /mnt/d/AI/.write-test
+rm /mnt/d/AI/.write-test
+df -h /mnt/d</code></pre></div>
+        <p><span class="fa">دانلود را با کاربر عادی اجرا کن، نه با sudo. در صورت خطای Permission، ابتدا مالکیت همان پوشهٔ پروژه را بررسی کن. فقط اگر لازم بود، مالکیت پوشهٔ AI را اصلاح کن؛ کل درایو D را Recursive تغییر مالکیت نده.</span><span class="en">Run downloads as your normal user, not with sudo. If you get a permission error, inspect the project folder first. Only if needed, adjust ownership of the AI project directory — never recursively change ownership of the whole D: drive.</span></p>
+        <div class="code-card"><div class="code-head"><span>OPTIONAL · FIX ONLY THE PROJECT DIRECTORY</span><button class="copy-btn">Copy</button></div><pre><code>sudo chown -R "$USER:$USER" /mnt/d/AI
+ls -ld /mnt/d/AI /mnt/d/AI/models</code></pre></div>
+        <div class="folder-tree"><b>/mnt/d/AI/</b><span>├── models/</span><span>│   ├── general/</span><span>│   │   ├── qwen-3.5-2b/</span><span>│   │   └── qwen-3.5-4b/</span><span>│   ├── coding/qwen-coder-3b/</span><span>│   ├── reasoning/deepseek-r1-1.5b/</span><span>│   └── embedding/bge-m3/</span><span>├── logs/</span><span>└── benchmarks/</span></div>
+      </section>
+
+      <section id="runtime" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">03 / RUNTIME</span><h2><span class="fa">نصب و کامپایل llama.cpp</span><span class="en">Install and build llama.cpp</span></h2></div></div>
+        <p class="section-intro"><span class="fa"><code>llama.cpp</code> موتور اجرای مدل‌های GGUF است. سورس و فایل‌های Build را روی پارتیشن Ubuntu نگه می‌داریم؛ فقط وزن مدل‌ها روی D قرار می‌گیرند.</span><span class="en"><code>llama.cpp</code> is the inference runtime for GGUF models. Keep source code and build artifacts on Ubuntu; store only the model weights on D:.</span></p>
+        <div class="code-card"><div class="code-head"><span>01 · INSTALL BUILD TOOLS</span><button class="copy-btn">Copy</button></div><pre><code>sudo apt update
+sudo apt install -y git cmake build-essential pkg-config \
+  libcurl4-openssl-dev python3 python3-venv python3-pip curl jq</code></pre></div>
+        <div class="code-card"><div class="code-head"><span>02 · CLONE THE OFFICIAL REPOSITORY</span><button class="copy-btn">Copy</button></div><pre><code>mkdir -p ~/AI-tools
+cd ~/AI-tools
+git clone https://github.com/ggml-org/llama.cpp.git
+cd ~/AI-tools/llama.cpp</code></pre></div>
+        <div class="callout info"><b><span class="fa">اگر پوشه از قبل وجود دارد</span><span class="en">If the repository already exists</span></b><span class="fa">دوباره <code>git clone</code> نزن. وارد همان پوشه شو و ادامه بده. برای به‌روزرسانی بعدی، ابتدا تغییرات محلی را بررسی کن و سپس از <code>git pull --ff-only</code> استفاده کن.</span><span class="en">Do not run <code>git clone</code> again. Enter the existing directory. Before a future update, inspect local changes, then use <code>git pull --ff-only</code>.</span></div>
+        <div class="code-card"><div class="code-head"><span>03 · CONFIGURE A CPU BUILD</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/AI-tools/llama.cpp
+cmake -B build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DGGML_NATIVE=ON \
+  -DGGML_CUDA=OFF</code></pre></div>
+        <div class="code-card"><div class="code-head"><span>04 · COMPILE WITH LIMITED PARALLELISM</span><button class="copy-btn">Copy</button></div><pre><code>cmake --build build --config Release -j2</code></pre></div>
+        <p><span class="fa">از <code>-j2</code> برای کاهش فشار هم‌زمان کامپایل روی RAM استفاده شده است. <code>GGML_NATIVE=ON</code> بهینه‌سازی متناسب با CPU میزبان را فعال می‌کند. <code>GGML_CUDA=OFF</code> یعنی Build از CUDA استفاده نمی‌کند.</span><span class="en"><code>-j2</code> limits build parallelism to reduce memory pressure. <code>GGML_NATIVE=ON</code> enables optimizations for the build machine. <code>GGML_CUDA=OFF</code> disables CUDA for this CPU-only setup.</span></p>
+        <div class="code-card"><div class="code-head"><span>05 · VERIFY BOTH EXECUTABLES</span><button class="copy-btn">Copy</button></div><pre><code>./build/bin/llama-cli --version
+./build/bin/llama-server --version
+ls -lh build/bin/llama-cli build/bin/llama-server</code></pre></div>
+        <div class="callout success"><b><span class="fa">وضعیت سیستم تو</span><span class="en">Your current status</span></b><span class="fa">این Build روی سیستم تو با نسخهٔ گزارش‌شدهٔ <code>1.3.0-dev</code>، build شمارهٔ <code>13885</code>، کامپایل شده است. این شناسه را به‌عنوان Snapshot محیطت ثبت کن؛ نسخه‌های آینده ممکن است گزینه‌ها یا رفتار CLI را تغییر دهند.</span><span class="en">Your machine reported <code>1.3.0-dev</code>, build <code>13885</code>. Treat that as a snapshot of your environment; future revisions may change CLI options or behavior.</span></div>
+      </section>
+
+      <section id="downloads" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">04 / MODEL CATALOG</span><h2><span class="fa">دانلود پنج مدل منتخب</span><span class="en">Download the five selected models</span></h2></div><span class="section-chip">GGUF · Q4_K_M</span></div>
+        <p class="section-intro"><span class="fa">ابتدا محیط مجازی Hugging Face را بساز. دستورات زیر نام مخزن و نام فایل دقیق را جداگانه می‌گیرند؛ حروف بزرگ و کوچک فایل اهمیت دارد.</span><span class="en">Prepare the Hugging Face virtual environment first. Each command specifies the repository ID and exact filename separately; filename capitalization matters.</span></p>
+        <div class="code-card"><div class="code-head"><span>ONE-TIME SETUP · HUGGING FACE CLI</span><button class="copy-btn">Copy</button></div><pre><code>python3 -m venv ~/AI-tools/hf-env
+source ~/AI-tools/hf-env/bin/activate
+python -m pip install --upgrade pip huggingface_hub
+hf --help</code></pre></div>
+        <p><span class="fa">هر بار که ترمینال جدید باز می‌کنی، محیط را دوباره فعال کن. برای خروج از محیط مجازی، <code>deactivate</code> بزن.</span><span class="en">Activate the environment again in every new terminal. To leave it, run <code>deactivate</code>.</span></p>
+        <div class="model-list">
+          <article class="model-card featured"><div class="model-card-head"><div><span class="model-role">01 · GENERAL · INSTALLED</span><h3>Qwen 3.5 2B</h3></div><b class="model-size">1.31 GB</b></div><p><span class="fa">مدل عمومی فعلی؛ برای مکالمه، تست Prompt، پاسخ‌های کوتاه و شروع کار با API.</span><span class="en">Your current general model for chat, prompt testing, short answers, and the first API integration.</span></p><div class="model-details"><span>Q4_K_M</span><a href="https://huggingface.co/gguf/Qwen3.5-2B-GGUF/blob/main/qwen3.5-2b-Q4_K_M.gguf" target="_blank" rel="noopener">Verified file ↗</a></div><div class="code-card compact"><div class="code-head"><span>DOWNLOAD</span><button class="copy-btn">Copy</button></div><pre><code>hf download gguf/Qwen3.5-2B-GGUF \
+  qwen3.5-2b-Q4_K_M.gguf \
+  --local-dir /mnt/d/AI/models/general/qwen-3.5-2b</code></pre></div></article>
+          <article class="model-card"><div class="model-card-head"><div><span class="model-role">02 · GENERAL · NEXT</span><h3>Qwen 3.5 4B</h3></div><b class="model-size">3.03 GB</b></div><p><span class="fa">مدل عمومی بزرگ‌تر برای مقایسهٔ کیفیت با 2B. روی ۱۲GB RAM آن را جداگانه اجرا کن و Context را پایین نگه دار.</span><span class="en">A larger general model to compare against 2B. Run it separately on 12 GB RAM and keep context modest.</span></p><div class="model-details"><span>Q4_K_M</span><a href="https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-Q4_K_M.gguf" target="_blank" rel="noopener">Verified file ↗</a></div><div class="code-card compact"><div class="code-head"><span>DOWNLOAD</span><button class="copy-btn">Copy</button></div><pre><code>hf download ggml-org/Qwen3.5-4B-GGUF \
+  Qwen3.5-4B-Q4_K_M.gguf \
+  --local-dir /mnt/d/AI/models/general/qwen-3.5-4b</code></pre></div></article>
+          <article class="model-card"><div class="model-card-head"><div><span class="model-role">03 · CODING</span><h3>Qwen2.5-Coder 3B Instruct</h3></div><b class="model-size">1.93 GB</b></div><p><span class="fa">مدل تخصصی‌تر برای توضیح کد، تولید تابع، اصلاح خطا و تمرین برنامه‌نویسی. خانوادهٔ آن قدیمی‌تر از Qwen 3.5 است؛ کیفیت را با آزمون واقعی بسنج.</span><span class="en">A code-focused model for explaining code, generating functions, debugging, and programming practice. It belongs to an older Qwen generation; compare it with real tasks.</span></p><div class="model-details"><span>Q4_K_M</span><a href="https://huggingface.co/bartowski/Qwen2.5-Coder-3B-Instruct-GGUF/blob/main/Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf" target="_blank" rel="noopener">Verified file ↗</a></div><div class="code-card compact"><div class="code-head"><span>DOWNLOAD</span><button class="copy-btn">Copy</button></div><pre><code>hf download bartowski/Qwen2.5-Coder-3B-Instruct-GGUF \
+  Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf \
+  --local-dir /mnt/d/AI/models/coding/qwen-coder-3b</code></pre></div><div class="tiny-note"><span class="fa">مجوز مخزن مدل را پیش از استفاده یا بازتوزیع تجاری بررسی کن.</span><span class="en">Review the model repository's license before commercial use or redistribution.</span></div></article>
+          <article class="model-card"><div class="model-card-head"><div><span class="model-role">04 · REASONING</span><h3>DeepSeek-R1-Distill-Qwen 1.5B</h3></div><b class="model-size">1.12 GB</b></div><p><span class="fa">مدل کوچک استدلالی برای تمرین و مقایسهٔ پاسخ‌های Reasoning. خروجی زنجیرهٔ فکر یا پاسخ آن را حقیقت قطعی فرض نکن.</span><span class="en">A small reasoning-oriented model for practice and comparison. Do not treat its reasoning trace or final answer as guaranteed truth.</span></p><div class="model-details"><span>Q4_K_M</span><a href="https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/blob/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf" target="_blank" rel="noopener">Verified file ↗</a></div><div class="code-card compact"><div class="code-head"><span>DOWNLOAD</span><button class="copy-btn">Copy</button></div><pre><code>hf download bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF \
+  DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf \
+  --local-dir /mnt/d/AI/models/reasoning/deepseek-r1-1.5b</code></pre></div></article>
+          <article class="model-card"><div class="model-card-head"><div><span class="model-role">05 · EMBEDDING · NOT CHAT</span><h3>BGE-M3</h3></div><b class="model-size">438 MB</b></div><p><span class="fa">مدل Embedding چندزبانه برای تبدیل متن به بردار، جست‌وجوی معنایی و RAG. این مدل برای گفت‌وگوی معمولی یا تولید متن استفاده نمی‌شود.</span><span class="en">A multilingual embedding model that maps text to vectors for semantic search and RAG. It is not a chat or text-generation model.</span></p><div class="model-details"><span>Q4_K_M</span><a href="https://huggingface.co/groonga/bge-m3-Q4_K_M-GGUF/blob/main/bge-m3-q4_k_m.gguf" target="_blank" rel="noopener">Verified file ↗</a></div><div class="code-card compact"><div class="code-head"><span>DOWNLOAD</span><button class="copy-btn">Copy</button></div><pre><code>hf download groonga/bge-m3-Q4_K_M-GGUF \
+  bge-m3-q4_k_m.gguf \
+  --local-dir /mnt/d/AI/models/embedding/bge-m3</code></pre></div></article>
+        </div>
+        <div class="total-strip"><div><small><span class="fa">حجم دانلود تقریبی</span><span class="en">ESTIMATED TOTAL DOWNLOAD</span></small><strong>7.83 GB</strong></div><p><span class="fa">مجموع پنج فایل اصلی با اندازه‌های فعلی صفحات Hugging Face. فایل‌های <code>mmproj</code>، <code>mtp</code>، کوانتایزهای دیگر و فایل‌های متادیتا در این مجموع نیستند.</span><span class="en">Sum of the five selected files at the currently verified Hugging Face sizes. It excludes mmproj, MTP, other quantizations, and repository metadata.</span></p></div>
+        <div class="callout info"><b><span class="fa">فایل‌های جانبی را فعلاً لازم نداری</span><span class="en">You do not need the companion files yet</span></b><span class="fa">برای استفادهٔ متنی فعلی، فقط فایل اصلی GGUF هر مدل را بگیر. فایل‌های <code>mmproj</code> برای مسیرهای چندرسانه‌ای مثل تصویر و فایل‌های <code>mtp</code> برای قابلیت‌های تکمیلی خاص‌اند؛ در این آموزش لازم نیستند.</span><span class="en">For the text-only workflow in this guide, download only each model's main GGUF file. <code>mmproj</code> files are used for multimodal paths such as image input, while <code>mtp</code> files serve specialized additional decoding workflows; neither is needed here.</span></div>
+        <div class="callout warning"><b><span class="fa">دانلودها را یکی‌یکی اجرا کن</span><span class="en">Download sequentially</span></b><span class="fa">مدل‌ها را هم‌زمان اجرا نمی‌کنیم؛ ولی دانلودشان را می‌توانی یکی‌یکی انجام دهی. اگر دانلود قطع شد، همان فرمان را دوباره اجرا کن تا Hugging Face فایل را تکمیل یا بازیابی کند. بعد از پایان، با <code>ls -lh</code> و در صورت نیاز SHA-256 صحت فایل را بررسی کن.</span><span class="en">Run one model at a time. Download them sequentially. If a download is interrupted, rerun the same command so Hugging Face can resume or reuse cached chunks. Verify the resulting files with <code>ls -lh</code> and, when needed, SHA-256.</span></div>
+        <div class="code-card"><div class="code-head"><span>VERIFY DOWNLOADED GGUF FILES</span><button class="copy-btn">Copy</button></div><pre><code>find /mnt/d/AI/models -type f -name '*.gguf' -printf '%p\t%k KB\n'
+du -sh /mnt/d/AI/models/*
+df -h /mnt/d</code></pre></div>
+      </section>
+
+      <section id="quantization" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">05 / MODEL FORMAT</span><h2><span class="fa">GGUF، Quantization و Context</span><span class="en">GGUF, quantization & context</span></h2></div></div>
+        <div class="concept-grid">
+          <article><span class="concept-tag">FORMAT</span><h3>GGUF</h3><p><span class="fa">قالب ذخیرهٔ وزن‌ها و فراداده‌های مدل که برای بارگذاری در llama.cpp طراحی شده است.</span><span class="en">A model file format that stores weights and metadata for loading in llama.cpp.</span></p></article>
+          <article><span class="concept-tag">COMPRESSION</span><h3>Q4_K_M</h3><p><span class="fa">کوانتایز حدوداً چهار‌بیتی؛ معمولاً تعادل خوبی میان حجم و کیفیت ایجاد می‌کند، اما دقیقاً چهار بیت برای تمام پارامترها نیست.</span><span class="en">A roughly 4-bit quantization family that often balances size and quality; it does not mean every parameter is stored at exactly four bits.</span></p></article>
+          <article><span class="concept-tag">MEMORY</span><h3>Context</h3><p><span class="fa">حداکثر محدودهٔ توکن‌هایی که مدل در یک درخواست/گفت‌وگو می‌تواند در نظر بگیرد؛ Context بزرگ‌تر معمولاً حافظه بیشتری می‌خواهد.</span><span class="en">The token window available to the model for a request or conversation; larger context usually consumes more memory.</span></p></article>
+        </div>
+        <p><span class="fa">حجم فایل روی دیسک برابر با RAM مصرفی هنگام اجرا نیست. Runtime علاوه بر وزن‌ها، حافظهٔ موقت، KV cache و Context را هم مصرف می‌کند. بنابراین مدل 4B با فایل 3GB الزاماً در 3GB RAM جا نمی‌شود.</span><span class="en">The on-disk file size is not the same as runtime RAM usage. The runtime also needs working buffers, KV cache, and context memory. A 4B model with a 3 GB file will not necessarily fit in 3 GB of RAM.</span></p>
+        <div class="callout info"><b><span class="fa">چرا فعلاً Q4_K_M؟</span><span class="en">Why Q4_K_M for now?</span></b><span class="fa">روی ۱۲GB RAM و CPU قدیمی، Q4_K_M انتخاب شروع معقولی است. Q5/Q6/Q8 معمولاً بزرگ‌ترند و می‌توانند کیفیت بیشتری حفظ کنند، اما الزاماً انتخاب بهتری برای این دستگاه نیستند.</span><span class="en">On 12 GB RAM and an older CPU, Q4_K_M is a sensible starting point. Q5/Q6/Q8 are usually larger and may preserve more quality, but they are not automatically better choices for this machine.</span></div>
+      </section>
+
+      <section id="cli" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">06 / FIRST INFERENCE</span><h2><span class="fa">کار عملی با Qwen 3.5 2B</span><span class="en">Run Qwen 3.5 2B</span></h2></div><span class="section-chip"><span class="fa">تست‌شده روی سیستم</span><span class="en">TESTED LOCALLY</span></span></div>
+        <p class="section-intro"><span class="fa">این همان مسیری است که خودت دانلود و اجرا کردی. دستورها از مسیر دقیق و نام صحیح فایل استفاده می‌کنند.</span><span class="en">This is the model you already downloaded and ran. Commands use its exact path and filename.</span></p>
+        <div class="code-card"><div class="code-head"><span>INTERACTIVE TERMINAL CHAT</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/AI-tools/llama.cpp
+./build/bin/llama-cli \
+  -m /mnt/d/AI/models/general/qwen-3.5-2b/qwen3.5-2b-Q4_K_M.gguf \
+  -c 2048 \
+  -t 4 \
+  -ngl 0 \
+  -rea off</code></pre></div>
+        <p><span class="fa">وقتی پیام بارگذاری تمام شد و علامت <code>&gt;</code> ظاهر شد، سؤال خودت را وارد کن. برای خروج از <code>/exit</code> یا <code>Ctrl+C</code> استفاده کن. این Build پس از بارگذاری، بدون <code>-i</code> وارد محیط تعاملی شد؛ در تست تو <code>-i</code> آرگومان نامعتبر بود. <code>-cnv</code> هم در Help همان نسخه نمایش داده نشد، پس از آن استفاده نکن.</span><span class="en">When loading finishes and the <code>&gt;</code> prompt appears, type your question. Exit with <code>/exit</code> or <code>Ctrl+C</code>. Your build entered interactive mode without <code>-i</code>; that flag was rejected in your test. <code>-cnv</code> was not listed in that build's help either, so do not use it here.</span></p>
+        <div class="code-card"><div class="code-head"><span>ONE-SHOT PROMPT · KNOWN GOOD TEST</span><button class="copy-btn">Copy</button></div><pre><code>./build/bin/llama-cli \
+  -m /mnt/d/AI/models/general/qwen-3.5-2b/qwen3.5-2b-Q4_K_M.gguf \
+  -c 2048 -t 4 -ngl 0 -rea off \
+  -p "What is Python? Answer in exactly 3 sentences." \
+  -n 128 -st</code></pre></div>
+        <div class="callout success"><b><span class="fa">تنظیم Reasoning</span><span class="en">Reasoning setting</span></b><span class="fa"><code>-rea off</code> برای تست تو پاسخ نهایی تمیز تولید کرد و نمایش متن Thinking را خاموش کرد. برای آزمودن حالت استدلال در مدل‌هایی که پشتیبانی می‌کنند، می‌توانی <code>-rea auto</code> یا <code>-rea on</code> را بررسی کنی. رفتار به مدل و Chat Template وابسته است.</span><span class="en"><code>-rea off</code> produced a clean final answer in your test and disabled visible thinking. For models that support it, you can test <code>-rea auto</code> or <code>-rea on</code>. Behavior depends on the model and its chat template.</span></div>
+        <h3><span class="fa">پایش منابع هنگام اجرا</span><span class="en">Monitor resources while running</span></h3>
+        <div class="code-card"><div class="code-head"><span>RESOURCE MONITORING</span><button class="copy-btn">Copy</button></div><pre><code>free -h
+htop
+nproc</code></pre></div>
+        <p><span class="fa">سرعت Prompt Processing و Generation در خروجی ثبت می‌شود. در تست تو، حدود 27.7 توکن بر ثانیه برای پردازش Prompt و 11.3 توکن بر ثانیه برای تولید گزارش شد. برای مقایسهٔ منصفانهٔ مدل‌ها، Prompt، تعداد توکن خروجی، Context، Threads و وضعیت برنامه‌های باز را ثابت نگه دار.</span><span class="en">The CLI reports prompt-processing and generation speed. Your test showed about 27.7 tokens/sec for prompt processing and 11.3 tokens/sec for generation. For fair comparisons, keep the prompt, output length, context, thread count, and background workload consistent.</span></p>
+      </section>
+
+      <section id="server" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">07 / LOCAL API</span><h2><span class="fa">راه‌اندازی llama-server</span><span class="en">Start llama-server</span></h2></div></div>
+        <p class="section-intro"><span class="fa">CLI برای تست مستقیم است. <code>llama-server</code> همان مدل را پشت یک HTTP API محلی قرار می‌دهد تا Python و برنامه‌های دیگر بتوانند از آن استفاده کنند. این دستور فقط روی Loopback سیستم گوش می‌دهد.</span><span class="en">The CLI is for direct testing. <code>llama-server</code> exposes the same model through a local HTTP API so Python and other applications can call it. This command listens only on the local loopback interface.</span></p>
+        <div class="code-card"><div class="code-head"><span>START THE QWEN SERVER · PORT 8080</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/AI-tools/llama.cpp
+./build/bin/llama-server \
+  -m /mnt/d/AI/models/general/qwen-3.5-2b/qwen3.5-2b-Q4_K_M.gguf \
+  -c 2048 \
+  -t 4 \
+  -ngl 0 \
+  -rea off \
+  --host 127.0.0.1 \
+  --port 8080 \
+  --alias qwen-local</code></pre></div>
+        <p><span class="fa">ترمینال سرور را باز نگه دار. رابط وب داخلی را با <code>http://127.0.0.1:8080</code> باز کن. برای توقف سرور، در همان ترمینال <code>Ctrl+C</code> بزن.</span><span class="en">Keep the server terminal open. Visit <code>http://127.0.0.1:8080</code> for the built-in web UI. Stop the server with <code>Ctrl+C</code> in that terminal.</span></p>
+        <div class="code-card"><div class="code-head"><span>CHECK SERVER HEALTH · SECOND TERMINAL</span><button class="copy-btn">Copy</button></div><pre><code>curl -s http://127.0.0.1:8080/health | jq</code></pre></div>
+        <p><span class="fa">وقتی مدل آماده باشد، معمولاً پاسخ <code>{"status":"ok"}</code> می‌گیری. پاسخ 503 با پیام Loading model یعنی هنوز بارگذاری کامل نشده؛ چند ثانیه بعد دوباره تست کن.</span><span class="en">When ready, the endpoint usually returns <code>{"status":"ok"}</code>. A 503 response with “Loading model” means the model is not ready yet; retry after a short delay.</span></p>
+        <div class="code-card"><div class="code-head"><span>OPENAI-COMPATIBLE CHAT COMPLETION</span><button class="copy-btn">Copy</button></div><pre><code>curl http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "qwen-local",
+    "messages": [
+      {"role": "system", "content": "Answer clearly and concisely."},
+      {"role": "user", "content": "Explain what an API is in Persian."}
+    ],
+    "temperature": 0.7,
+    "max_tokens": 160,
+    "stream": false
+  }' | jq</code></pre></div>
+        <div class="callout warning"><b><span class="fa">امنیت API</span><span class="en">API security</span></b><span class="fa">آدرس <code>127.0.0.1</code> فقط دسترسی همان سیستم را می‌دهد. آن را بدون فهم تنظیمات امنیتی به <code>0.0.0.0</code> تغییر نده و API را مستقیماً روی اینترنت منتشر نکن. در صورت نیاز به شبکه، API key، فایروال و روش دسترسی امن را جداگانه پیکربندی کن.</span><span class="en"><code>127.0.0.1</code> restricts access to the same machine. Do not change it to <code>0.0.0.0</code> casually or expose the API directly to the internet. For network access, configure authentication, firewall rules, and a secure access method first.</span></div>
+      </section>
+
+      <section id="python" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">08 / PYTHON CLIENT</span><h2><span class="fa">اتصال مدل به Python</span><span class="en">Connect the model with Python</span></h2></div></div>
+        <p class="section-intro"><span class="fa">چون API سرور با قالب OpenAI سازگار است، می‌توانی با کتابخانهٔ <code>openai</code> به آن وصل شوی؛ لازم نیست خود مدل روی OpenAI اجرا شود.</span><span class="en">Because the server exposes an OpenAI-compatible API, you can use the <code>openai</code> Python package as a client. The model still runs locally, not on OpenAI.</span></p>
+        <div class="code-card"><div class="code-head"><span>01 · CREATE A CLIENT ENVIRONMENT</span><button class="copy-btn">Copy</button></div><pre><code>python3 -m venv ~/AI-tools/client-env
+source ~/AI-tools/client-env/bin/activate
+python -m pip install --upgrade pip openai</code></pre></div>
+        <div class="code-card"><div class="code-head"><span>02 · CREATE local_chat.py</span><button class="copy-btn">Copy</button></div><pre><code>from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://127.0.0.1:8080/v1",
+    api_key="local-not-used"
+)
+
+response = client.chat.completions.create(
+    model="qwen-local",
+    messages=[
+        {"role": "system", "content": "You are a careful assistant. Answer in Persian."},
+        {"role": "user", "content": "سه کاربرد عملی پایتون را مثال بزن."}
+    ],
+    temperature=0.7,
+    max_tokens=180
+)
+
+print(response.choices[0].message.content)</code></pre></div>
+        <div class="code-card"><div class="code-head"><span>03 · RUN THE CLIENT</span><button class="copy-btn">Copy</button></div><pre><code>python local_chat.py</code></pre></div>
+        <p><span class="fa">ابتدا سرور را در ترمینال اول اجرا کن و روشن نگه دار؛ سپس در ترمینال دوم Client را اجرا کن. مقدار <code>api_key</code> در این مثال صرفاً برای سازگاری SDK است، چون در دستور سرور API key تعریف نکرده‌ایم. اگر بعداً <code>--api-key</code> فعال کردی، مقدار واقعی و امن را به Client بده.</span><span class="en">Start the server in terminal one and keep it running; run the client in terminal two. The <code>api_key</code> here is only an SDK placeholder because no server API key was configured. If you later enable <code>--api-key</code>, provide the matching secret securely.</span></p>
+      </section>
+
+      <section id="embeddings" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">09 / EMBEDDINGS & RAG</span><h2><span class="fa">Embedding، حافظه معنایی و RAG</span><span class="en">Embeddings, semantic memory & RAG</span></h2></div></div>
+        <p class="section-intro"><span class="fa">BGE-M3 متن را به بردارهای عددی تبدیل می‌کند. بردارها برای یافتن متن‌های مشابه به کار می‌روند؛ سپس RAG متن‌های مرتبط را به مدل مکالمه‌ای می‌دهد تا پاسخ را بر اساس اسناد بازیابی‌شده بسازد.</span><span class="en">BGE-M3 converts text into numeric vectors. Those vectors help retrieve semantically similar passages; a RAG pipeline then supplies relevant passages to a chat model to ground its answer in your documents.</span></p>
+        <div class="rag-flow"><div><b>01 · DOCUMENTS</b><small>PDF / notes / web text</small></div><i>→</i><div><b>02 · CHUNKS</b><small>Split into passages</small></div><i>→</i><div><b>03 · EMBEDDINGS</b><small>BGE-M3 vectors</small></div><i>→</i><div><b>04 · VECTOR STORE</b><small>Index and retrieve</small></div><i>→</i><div><b>05 · LLM</b><small>Answer with context</small></div></div>
+        <div class="code-card"><div class="code-head"><span>START BGE-M3 EMBEDDING SERVER · PORT 8081</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/AI-tools/llama.cpp
+./build/bin/llama-server \
+  -m /mnt/d/AI/models/embedding/bge-m3/bge-m3-q4_k_m.gguf \
+  --embedding \
+  -c 2048 \
+  -t 4 \
+  --host 127.0.0.1 \
+  --port 8081 \
+  --alias bge-m3</code></pre></div>
+        <p><span class="fa">BGE-M3 را به‌عنوان سرویس جدا اجرا کن. روی سیستم ۱۲GB، قبل از اجرای سرور Embedding، سرور Qwen را با Ctrl+C متوقف کن؛ دو سرویس را هم‌زمان روشن نگذار مگر اینکه مصرف RAM را اندازه گرفته باشی.</span><span class="en">Run BGE-M3 as a separate service. On 12 GB RAM, stop the Qwen server with Ctrl+C before starting the embedding server; do not run both simultaneously until you have measured memory use.</span></p>
+        <div class="code-card"><div class="code-head"><span>REQUEST EMBEDDINGS</span><button class="copy-btn">Copy</button></div><pre><code>curl http://127.0.0.1:8081/v1/embeddings \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "bge-m3",
+    "input": [
+      "آمار علم تحلیل داده‌هاست.",
+      "Statistics studies data and uncertainty."
+    ]
+  }' | jq</code></pre></div>
+        <div class="callout info"><b><span class="fa">قانون سازگاری Embedding</span><span class="en">Embedding consistency</span></b><span class="fa">برای ساخت ایندکس و جست‌وجوی پرسش، از همان مدل Embedding و همان پیش‌پردازش استفاده کن. اگر مدل را عوض کردی، معمولاً باید اسناد را دوباره Embed کنی. BGE-M3 فایل دانلودی این راهنما یک مدل Embedding است، نه چت.</span><span class="en">Use the same embedding model and preprocessing when indexing documents and embedding queries. If you change the embedding model, you generally need to re-embed the corpus. The BGE-M3 file in this guide is an embedding model, not a chat model.</span></div>
+        <h3><span class="fa">RAG در عمل چه مراحلی دارد؟</span><span class="en">What does a practical RAG pipeline do?</span></h3>
+        <ol class="steps-list"><li><b><span class="fa">دریافت سند</span><span class="en">Ingest documents</span></b><p><span class="fa">متن PDF، یادداشت یا فایل‌های پروژه را استخراج کن.</span><span class="en">Extract text from PDFs, notes, or project files.</span></p></li><li><b><span class="fa">تقسیم به قطعه</span><span class="en">Chunk the text</span></b><p><span class="fa">سند را به بخش‌های معنادار با هم‌پوشانی کنترل‌شده تقسیم کن.</span><span class="en">Split it into meaningful chunks with controlled overlap.</span></p></li><li><b><span class="fa">بردارسازی و ذخیره</span><span class="en">Embed and index</span></b><p><span class="fa">برای هر قطعه Embedding بساز و همراه متن و Metadata در Vector Store ذخیره کن.</span><span class="en">Create an embedding for each chunk and store it with text and metadata in a vector store.</span></p></li><li><b><span class="fa">بازیابی و پاسخ</span><span class="en">Retrieve and answer</span></b><p><span class="fa">پرسش را Embed کن، قطعه‌های مرتبط را بازیابی کن و آن‌ها را به Prompt مدل Qwen اضافه کن.</span><span class="en">Embed the query, retrieve relevant chunks, and add them to the Qwen prompt.</span></p></li></ol>
+      </section>
+
+      <section id="operations" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">10 / OPERATIONS</span><h2><span class="fa">مدیریت مدل‌ها و بنچمارک</span><span class="en">Model operations & benchmarking</span></h2></div></div>
+        <h3><span class="fa">اجرای مدل‌های بعدی</span><span class="en">Run the other chat models</span></h3>
+        <p><span class="fa">برای عوض‌کردن مدل، سرور/CLI قبلی را با <code>Ctrl+C</code> متوقف کن و فقط مسیر فایل را تغییر بده. مثال‌ها برای مدل‌های کدنویسی و استدلالی:</span><span class="en">To switch models, stop the previous CLI/server with <code>Ctrl+C</code> and change only the model path. Here are the coding and reasoning examples:</span></p>
+        <div class="code-card"><div class="code-head"><span>QWEN 3.5 4B · INTERACTIVE TEST</span><button class="copy-btn">Copy</button></div><pre><code>./build/bin/llama-cli \
+  -m /mnt/d/AI/models/general/qwen-3.5-4b/Qwen3.5-4B-Q4_K_M.gguf \
+  -c 2048 -t 4 -ngl 0 -rea off</code></pre></div>
+        <div class="code-card"><div class="code-head"><span>QWEN CODER · INTERACTIVE TEST</span><button class="copy-btn">Copy</button></div><pre><code>./build/bin/llama-cli \
+  -m /mnt/d/AI/models/coding/qwen-coder-3b/Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf \
+  -c 2048 -t 4 -ngl 0 -rea off</code></pre></div>
+        <div class="code-card"><div class="code-head"><span>CODING PROMPT</span><button class="copy-btn">Copy</button></div><pre><code>Review this Python function. Identify bugs, explain why they occur,
+and provide a corrected version with a small test.</code></pre></div>
+        <div class="code-card"><div class="code-head"><span>DEEPSEEK R1 · REASONING TEST</span><button class="copy-btn">Copy</button></div><pre><code>./build/bin/llama-cli \
+  -m /mnt/d/AI/models/reasoning/deepseek-r1-1.5b/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf \
+  -c 2048 -t 4 -ngl 0 -rea auto</code></pre></div>
+        <h3><span class="fa">روال ارزیابی منصفانه</span><span class="en">A fair evaluation routine</span></h3>
+        <div class="benchmark-grid"><article><b>01 · QUALITY</b><p><span class="fa">درست‌بودن، پیروی از دستور، کیفیت فارسی/انگلیسی و میزان خطا را ثبت کن.</span><span class="en">Record correctness, instruction following, Persian/English quality, and error rate.</span></p></article><article><b>02 · SPEED</b><p><span class="fa">Prompt tokens/sec و Generation tokens/sec را جدا ثبت کن.</span><span class="en">Record prompt tokens/sec and generation tokens/sec separately.</span></p></article><article><b>03 · MEMORY</b><p><span class="fa">RAM قبل، هنگام و بعد از بارگذاری را با <code>free -h</code> بررسی کن.</span><span class="en">Check RAM before, during, and after loading with <code>free -h</code>.</span></p></article><article><b>04 · STABILITY</b><p><span class="fa">خطا، توقف، تکرار پاسخ و Context طولانی را آزمایش کن.</span><span class="en">Test errors, crashes, repetitive output, and longer context.</span></p></article></div>
+        <div class="code-card"><div class="code-head"><span>RECORD SYSTEM STATE</span><button class="copy-btn">Copy</button></div><pre><code>date
+free -h
+nproc
+df -h /mnt/d
+./build/bin/llama-cli --version</code></pre></div>
+        <div class="callout warning"><b><span class="fa">از روی تعداد پارامتر تصمیم نگیر</span><span class="en">Do not rank by parameter count alone</span></b><span class="fa">مدل بزرگ‌تر همیشه پاسخ بهتر یا سریع‌تر نمی‌دهد. انتخاب نهایی را با چند Prompt ثابت و وظایف واقعی خودت انجام بده. ۱۲GB RAM برای بارگذاری هم‌زمان چند مدل طراحی نشده است.</span><span class="en">A larger model is not automatically better or faster. Choose using a fixed prompt set and your real tasks. This 12 GB machine is not intended to keep multiple models loaded at once.</span></div>
+      </section>
+
+      <section id="troubleshooting" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">11 / TROUBLESHOOTING</span><h2><span class="fa">عیب‌یابی بر اساس خطاهای واقعی</span><span class="en">Troubleshooting real issues</span></h2></div></div>
+        <div class="trouble-list">
+          <article><h3><code>No local file found. Retrying..</code></h3><p><span class="fa">شناسه مخزن یا نام فایل اشتباه است. نام فایل به حروف بزرگ و کوچک حساس است؛ صفحهٔ فایل Hugging Face را باز کن و نام دقیق را کپی کن. برای Qwen 2B نام درست <code>qwen3.5-2b-Q4_K_M.gguf</code> است.</span><span class="en">The repository ID or filename is wrong. Filenames are case-sensitive. Open the Hugging Face file page and copy the exact name. The correct Qwen 2B filename is <code>qwen3.5-2b-Q4_K_M.gguf</code>.</span></p></article>
+          <article><h3><code>already mounted on /mnt/d</code></h3><p><span class="fa">خطا نیست؛ پارتیشن از قبل متصل است. با <code>findmnt /mnt/d</code> منبع و گزینه‌های Mount را بررسی کن و Mount دوباره را انجام نده.</span><span class="en">This is not a failure; the partition is already mounted. Inspect it with <code>findmnt /mnt/d</code> and do not mount it again.</span></p></article>
+          <article><h3><code>invalid argument: -i</code></h3><p><span class="fa">نسخهٔ CLI تو این آرگومان را نپذیرفت. دستور تعاملی را بدون <code>-i</code> اجرا کن؛ در تست واقعی بعد از بارگذاری، Prompt تعاملی <code>&gt;</code> ظاهر شد.</span><span class="en">Your CLI build rejected this flag. Run the interactive command without <code>-i</code>; your actual test showed the <code>&gt;</code> prompt after loading.</span></p></article>
+          <article><h3><span class="fa">مدل فقط متن Thinking را نشان می‌دهد</span><span class="en">The model shows only thinking text</span></h3><p><span class="fa">با همان مدل تست‌شده، <code>-rea off</code> پاسخ نهایی عادی تولید کرد. تنظیمات Reasoning و Chat Template وابسته به مدل هستند؛ آن‌ها را با مدل‌های دیگر یکسان فرض نکن.</span><span class="en">For the tested model, <code>-rea off</code> produced a normal final answer. Reasoning settings and chat templates are model-dependent; do not assume they behave identically across models.</span></p></article>
+          <article><h3><code>no usable GPU found</code></h3><p><span class="fa">در این Build از CPU استفاده می‌کنیم. هشدار قابل‌انتظار است؛ بررسی کن فرمان با <code>-ngl 0</code> اجرا شده و مدل پاسخ تولید می‌کند.</span><span class="en">This build uses the CPU. The warning is expected; confirm the command uses <code>-ngl 0</code> and the model still generates output.</span></p></article>
+          <article><h3><span class="fa">سرور روی 8080 بالا نمی‌آید</span><span class="en">Server cannot bind to port 8080</span></h3><p><span class="fa">ممکن است پورت اشغال باشد. با <code>ss -ltnp | grep 8080</code> بررسی کن. اگر سرویس دیگری آن را گرفته، سرور را روی پورت آزاد دیگری مثل 8082 اجرا و درخواست‌ها را همان‌جا بفرست.</span><span class="en">The port may already be in use. Check with <code>ss -ltnp | grep 8080</code>. If another service owns it, start llama-server on a free port such as 8082 and update your client URL.</span></p><div class="code-card compact"><div class="code-head"><span>CHECK PORT</span><button class="copy-btn">Copy</button></div><pre><code>ss -ltnp | grep 8080</code></pre></div></article>
+          <article><h3><span class="fa">فشار زیاد RAM یا کندی</span><span class="en">High RAM use or slow inference</span></h3><p><span class="fa">Context را کاهش بده، برنامه‌های غیرضروری را ببند، یک مدل در هر نوبت اجرا کن و هنگام بارگذاری <code>free -h</code> را بررسی کن. تعداد Threads را بین ۲ و ۴ آزمایش کن؛ Threads بیشتر همیشه سریع‌تر نیست.</span><span class="en">Reduce context, close unnecessary applications, run one model at a time, and inspect <code>free -h</code> during loading. Test 2–4 threads; more threads do not always mean higher speed.</span></p></article>
+        </div>
+        <div class="code-card"><div class="code-head"><span>DIAGNOSTIC SNAPSHOT</span><button class="copy-btn">Copy</button></div><pre><code>lsblk -f
+findmnt /mnt/d
+df -h /mnt/d
+free -h
+nproc
+cd ~/AI-tools/llama.cpp
+./build/bin/llama-cli --version
+./build/bin/llama-cli --help | grep -i -E 'reasoning|interactive|chat-template'</code></pre></div>
+      </section>
+
+      <section id="deploy" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">12 / PUBLISH</span><h2><span class="fa">انتشار در GitHub Pages</span><span class="en">Publish with GitHub Pages</span></h2></div><span class="section-chip">STATIC · NO BUILD</span></div>
+        <p class="section-intro"><span class="fa">این سایت با HTML، CSS و JavaScript خالص ساخته شده است؛ Node.js و Build step لازم ندارد. یک GitHub Actions workflow هم داخل پروژه قرار گرفته تا انتشار خودکار انجام شود.</span><span class="en">This site uses plain HTML, CSS, and JavaScript. It requires no Node.js or build step. A GitHub Actions workflow is included for automatic deployment.</span></p>
+        <div class="code-card"><div class="code-head"><span>01 · EXTRACT AND ENTER THE PROJECT</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/Downloads
+unzip sawl-local-llm-lab.zip
+cd sawl-local-llm-lab</code></pre></div>
+        <div class="code-card"><div class="code-head"><span>02 · INITIALIZE AND PUSH</span><button class="copy-btn">Copy</button></div><pre><code>git init
+git add .
+git commit -m "Add SAWL Local LLM Lab"
+git branch -M main
+git remote add origin https://github.com/USERNAME/sawl-local-llm-lab.git
+git push -u origin main</code></pre></div>
+        <p><span class="fa">به‌جای <code>USERNAME</code> نام کاربری GitHub خودت را بگذار. اگر Remote از قبل تنظیم شده، دوباره <code>git remote add</code> اجرا نکن؛ با <code>git remote -v</code> بررسی کن.</span><span class="en">Replace <code>USERNAME</code> with your GitHub username. If a remote already exists, do not add it again; inspect it with <code>git remote -v</code>.</span></p>
+        <div class="code-card"><div class="code-head"><span>CHECK REMOTE BEFORE PUSHING</span><button class="copy-btn">Copy</button></div><pre><code>git remote -v
+git status</code></pre></div>
+        <div class="steps-grid"><article><b>01</b><h3><span class="fa">مخزن بساز</span><span class="en">Create a repository</span></h3><p><span class="fa">در GitHub مخزن <code>sawl-local-llm-lab</code> بساز. اگر از دستور Git بالا استفاده می‌کنی، README اولیه را در وب‌سایت از قبل نساز تا تعارض اولیه ایجاد نشود.</span><span class="en">Create <code>sawl-local-llm-lab</code> on GitHub. If you use the commands above, do not pre-create a README on GitHub, which can cause an initial history conflict.</span></p></article><article><b>02</b><h3><span class="fa">Push کن</span><span class="en">Push the project</span></h3><p><span class="fa">محتویات پوشه پروژه را Commit و Push کن. پوشه‌های مدل و فایل‌های GGUF وارد مخزن نمی‌شوند.</span><span class="en">Commit and push the project contents. Model folders and GGUF weights are excluded.</span></p></article><article><b>03</b><h3><span class="fa">Pages را فعال کن</span><span class="en">Enable Pages</span></h3><p><span class="fa">Settings → Pages را باز کن و Source را روی GitHub Actions قرار بده؛ Workflow داخل پروژه باید اجرا شود.</span><span class="en">Open Settings → Pages and select GitHub Actions as the source. The included workflow will publish the site.</span></p></article><article><b>04</b><h3><span class="fa">آدرس سایت را بگیر</span><span class="en">Get the site URL</span></h3><p><span class="fa">بعد از موفقیت Workflow، URL سایت در بخش Pages و اجرای Actions نمایش داده می‌شود.</span><span class="en">After the workflow succeeds, the site URL appears in Pages settings and the Actions run.</span></p></article></div>
+        <div class="callout warning"><b><span class="fa">قبل از انتشار عمومی</span><span class="en">Before making it public</span></b><span class="fa">محتوای مخزن عمومی قابل مشاهده است. فایل‌های خصوصی، رمز API، توکن Hugging Face، مسیرهای شخصی حساس یا مدل‌های دارای محدودیت را Commit نکن. چک کن فایل‌های <code>.env</code> و GGUF وارد Git نشده باشند.</span><span class="en">Public repositories are visible to everyone. Never commit private files, API secrets, Hugging Face tokens, sensitive personal paths, or restricted model assets. Verify that <code>.env</code> files and GGUF weights are not tracked.</span></div>
+      </section>
+
+      <section id="glossary" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">13 / GLOSSARY</span><h2><span class="fa">واژه‌نامهٔ ضروری</span><span class="en">Essential glossary</span></h2></div></div>
+        <div class="glossary-grid">
+          <article><b>LLM</b><p><span class="fa">مدل زبانی بزرگ؛ شبکه‌ای آموزش‌دیده برای پردازش و تولید زبان.</span><span class="en">Large Language Model; a neural model trained to process and generate language.</span></p></article>
+          <article><b>Inference</b><p><span class="fa">اجرای مدل آموزش‌دیده برای تولید خروجی از ورودی.</span><span class="en">Running a trained model to produce outputs from inputs.</span></p></article>
+          <article><b>Token</b><p><span class="fa">واحد متنی که مدل می‌خواند یا تولید می‌کند؛ الزاماً یک کلمه نیست.</span><span class="en">A unit of text processed or generated by a model; not necessarily a whole word.</span></p></article>
+          <article><b>Context Window</b><p><span class="fa">حداکثر توکن‌هایی که مدل در یک درخواست می‌تواند به آن‌ها توجه کند.</span><span class="en">The maximum token window the model can attend to in a request.</span></p></article>
+          <article><b>Quantization</b><p><span class="fa">کاهش دقت عددی وزن‌ها برای کم‌کردن حجم و مصرف حافظه.</span><span class="en">Reducing weight precision to lower model size and memory use.</span></p></article>
+          <article><b>Embedding</b><p><span class="fa">نمایش برداری متن برای جست‌وجو و مقایسهٔ معنایی.</span><span class="en">A vector representation of text for semantic search and similarity.</span></p></article>
+          <article><b>RAG</b><p><span class="fa">بازیابی متن مرتبط از منابع بیرونی و افزودن آن به ورودی مدل.</span><span class="en">Retrieval-Augmented Generation: retrieving relevant source text and supplying it to a model.</span></p></article>
+          <article><b>API</b><p><span class="fa">رابطی استاندارد برای ارسال درخواست به یک نرم‌افزار یا سرویس.</span><span class="en">A defined interface for sending requests to a software service.</span></p></article>
+        </div>
+      </section>
+
+      <section id="references" class="doc-section searchable">
+        <div class="section-heading"><div><span class="section-index">14 / REFERENCES</span><h2><span class="fa">منابع اصلی و پیوندهای مطالعه</span><span class="en">Primary references & further reading</span></h2></div></div>
+        <p class="section-intro"><span class="fa">نام فایل‌ها و اندازه‌ها در زمان بازبینی این نسخه از صفحات فایل Hugging Face بررسی شده‌اند. چون مخزن‌ها و نسخه‌های نرم‌افزار تغییر می‌کنند، پیش از دانلود یا به‌روزرسانی دوباره صفحهٔ رسمی را بررسی کن.</span><span class="en">Filenames and sizes were checked against the Hugging Face file pages during this revision. Repositories and software versions change, so re-check the upstream page before downloading or updating.</span></p>
+        <div class="reference-list">
+          <a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener"><span>01</span><div><b>llama.cpp · GitHub</b><small>Source code, build instructions, CLI and server</small></div><i>↗</i></a>
+          <a href="https://github.com/ggml-org/llama.cpp/tree/master/tools/server" target="_blank" rel="noopener"><span>02</span><div><b>llama.cpp Server Documentation</b><small>HTTP endpoints, OpenAI-compatible API, server options</small></div><i>↗</i></a>
+          <a href="https://huggingface.co/docs/huggingface_hub/guides/cli" target="_blank" rel="noopener"><span>03</span><div><b>Hugging Face CLI Documentation</b><small>Install and use the hf command-line client</small></div><i>↗</i></a>
+          <a href="https://huggingface.co/gguf/Qwen3.5-2B-GGUF/blob/main/qwen3.5-2b-Q4_K_M.gguf" target="_blank" rel="noopener"><span>04</span><div><b>Qwen 3.5 2B · Q4_K_M</b><small>Exact GGUF file · 1.31 GB</small></div><i>↗</i></a>
+          <a href="https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-Q4_K_M.gguf" target="_blank" rel="noopener"><span>05</span><div><b>Qwen 3.5 4B · Q4_K_M</b><small>Exact GGUF file · 3.03 GB</small></div><i>↗</i></a>
+          <a href="https://huggingface.co/bartowski/Qwen2.5-Coder-3B-Instruct-GGUF/blob/main/Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf" target="_blank" rel="noopener"><span>06</span><div><b>Qwen2.5-Coder 3B Instruct</b><small>Exact GGUF file · 1.93 GB</small></div><i>↗</i></a>
+          <a href="https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/blob/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf" target="_blank" rel="noopener"><span>07</span><div><b>DeepSeek-R1 Distill Qwen 1.5B</b><small>Exact GGUF file · 1.12 GB</small></div><i>↗</i></a>
+          <a href="https://huggingface.co/groonga/bge-m3-Q4_K_M-GGUF/blob/main/bge-m3-q4_k_m.gguf" target="_blank" rel="noopener"><span>08</span><div><b>BGE-M3 · Q4_K_M</b><small>Exact GGUF file · 438 MB · Embedding model</small></div><i>↗</i></a>
+          <a href="https://docs.github.com/en/pages" target="_blank" rel="noopener"><span>09</span><div><b>GitHub Pages Documentation</b><small>Official static site hosting and deployment</small></div><i>↗</i></a>
+        </div>
+        <p class="fine-print"><span class="fa">این پروژه یک راهنمای مستقل و آموزشی است و وابستگی یا تأیید رسمی از سوی سازندگان مدل‌ها و ابزارهای نام‌برده را ادعا نمی‌کند. مجوز هر مدل متعلق به همان پروژهٔ بالادستی است.</span><span class="en">This is an independent educational guide and does not claim affiliation with or endorsement by the maintainers of the referenced models or tools. Each model remains subject to its upstream license.</span></p>
+      </section>
+
+      <footer class="site-footer"><div><b>SAWL / LOCAL LLM LAB</b><p><span class="fa">ساخته‌شده برای یادگیری، آزمایش و ساختن.</span><span class="en">Built for learning, experimentation, and building.</span></p></div><div class="footer-right"><span>VERSION 2.0</span><span>© <span id="year">2027</span> SAWL</span><a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener">POWERED BY LLAMA.CPP ↗</a></div></footer>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
